@@ -8,7 +8,8 @@ import {
   appendNote,
   findDuplicates,
   logContact,
-  updateStatus as setCardStatus
+  updateStatus as setCardStatus,
+  computePipeline
 } from "./notion.js";
 
 // "Jul 3" style stamp for note prefixes.
@@ -42,6 +43,15 @@ const websiteInput = document.getElementById("website");
 const linkedinInput = document.getElementById("linkedin");
 let bypassDuplicate = false; // set true after we've warned once
 
+const settingsBtn = document.getElementById("settings-btn");
+const statsRefresh = document.getElementById("stats-refresh");
+const chartEl = document.getElementById("chart");
+const stageListEl = document.getElementById("stage-list");
+const statsTotalEl = document.getElementById("stats-total");
+const openCrmLink = document.getElementById("open-crm");
+const statsStatusEl = document.getElementById("stats-status");
+let statsLoaded = false;
+
 let statusById = {};   // card id -> current status name
 let originalStatus = ""; // selected card's status, to detect real changes
 
@@ -62,6 +72,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
     document.querySelectorAll(".panel").forEach((p) => {
       p.hidden = p.dataset.panel !== target;
     });
+    if (target === "stats") maybeLoadStats();
   });
 });
 
@@ -69,6 +80,7 @@ document.getElementById("open-options").addEventListener("click", (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
+settingsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 function fillSelect(select, options, placeholder) {
   select.innerHTML = "";
@@ -240,3 +252,78 @@ appendBtn.addEventListener("click", async () => {
     appendBtn.textContent = "Add note to card";
   }
 });
+
+// --- Pipeline (stats) ---
+function money(n) {
+  if (!n) return "$0";
+  const abs = Math.abs(n);
+  if (abs >= 1000) {
+    const k = n / 1000;
+    return "$" + (Math.abs(k) >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, "")) + "k";
+  }
+  return "$" + Math.round(n).toLocaleString();
+}
+
+function abbrev(stage) {
+  const words = stage.split(/\s+/);
+  if (words.length > 1) return words.map((w) => w[0]).join("").toUpperCase();
+  return stage.length > 5 ? stage.slice(0, 4) : stage;
+}
+
+function renderChart(rows) {
+  const n = rows.length;
+  if (!n) return `<span class="hint">No stages to chart.</span>`;
+  const W = 308, H = 128, padT = 14, padB = 26, padL = 12, padR = 12;
+  const maxSum = Math.max(1, ...rows.map((r) => r.sum));
+  const innerW = W - padL - padR;
+  const x = (i) => (n === 1 ? W / 2 : padL + (i * innerW) / (n - 1));
+  const y = (v) => (H - padB) - (v / maxSum) * (H - padB - padT);
+  const pts = rows.map((r, i) => [x(i), y(r.sum)]);
+  const poly = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const area = `M ${pts[0][0].toFixed(1)},${H - padB} L ` +
+    pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L ") +
+    ` L ${pts[n - 1][0].toFixed(1)},${H - padB} Z`;
+  const dots = pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--blue)"/>`).join("");
+  const labels = rows.map((r, i) =>
+    `<text x="${x(i).toFixed(1)}" y="${H - 9}" text-anchor="middle" class="cx-label">${abbrev(r.stage)}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Deal value by stage">
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" class="cx-axis"/>
+    <path d="${area}" fill="var(--blue)" opacity="0.10"/>
+    <polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${labels}
+  </svg>`;
+}
+
+async function loadStats() {
+  statsStatusEl.className = "status";
+  chartEl.innerHTML = `<span class="hint">Loading…</span>`;
+  stageListEl.innerHTML = "";
+  statsTotalEl.innerHTML = "";
+  statsRefresh.disabled = true;
+  try {
+    const { rows, total, url } = await computePipeline(config, schema);
+    chartEl.innerHTML = renderChart(rows);
+    stageListEl.innerHTML = rows.map((r) =>
+      `<li><span class="sname">${r.stage}</span><span class="scount">${r.count}</span><span class="ssum">${money(r.sum)}</span></li>`
+    ).join("");
+    statsTotalEl.innerHTML = `<span class="sname">Total</span><span class="scount">${total.count}</span><span class="ssum">${money(total.sum)}</span>`;
+    if (url) { openCrmLink.href = url; openCrmLink.style.display = ""; }
+    else openCrmLink.style.display = "none";
+    statsLoaded = true;
+  } catch (err) {
+    chartEl.innerHTML = "";
+    setStatus(statsStatusEl, `Couldn't load pipeline: ${err.message}`, "err");
+  } finally {
+    statsRefresh.disabled = false;
+  }
+}
+
+function maybeLoadStats() {
+  if (!schema) {
+    chartEl.innerHTML = `<span class="hint">Connect in settings first.</span>`;
+    return;
+  }
+  if (!statsLoaded) loadStats();
+}
+
+statsRefresh.addEventListener("click", loadStats);

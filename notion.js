@@ -293,6 +293,42 @@ export async function logContact(config, schema, pageId, isoDate) {
   return body;
 }
 
+// Aggregates every card by Deal Stage: count and summed Deal Value.
+// Returns { rows: [{stage, count, sum}], total: {count, sum}, url }.
+export async function computePipeline(config, schema) {
+  const stageCol = config.propMap.stage;
+  const valueCol = config.propMap.dealValue;
+  const stages = statusOptions(schema, stageCol);
+  const totals = {};
+  stages.forEach((s) => { totals[s] = { count: 0, sum: 0 }; });
+
+  let cursor;
+  do {
+    const payload = { page_size: 100 };
+    if (cursor) payload.start_cursor = cursor;
+    const res = await fetch(`${NOTION_BASE}/databases/${config.databaseId}/query`, {
+      method: "POST",
+      headers: headers(config.token),
+      body: JSON.stringify(payload)
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.message || `Notion returned ${res.status}`);
+    for (const page of body.results || []) {
+      const st = page.properties?.[stageCol]?.status?.name;
+      const val = Number(page.properties?.[valueCol]?.number) || 0;
+      if (!st) continue;
+      if (!totals[st]) totals[st] = { count: 0, sum: 0 }; // stage outside the known options
+      totals[st].count += 1;
+      totals[st].sum += val;
+    }
+    cursor = body.has_more ? body.next_cursor : null;
+  } while (cursor);
+
+  const rows = Object.keys(totals).map((stage) => ({ stage, ...totals[stage] }));
+  const total = rows.reduce((a, r) => ({ count: a.count + r.count, sum: a.sum + r.sum }), { count: 0, sum: 0 });
+  return { rows, total, url: schema.url };
+}
+
 // Appends a note as a new paragraph in the card's body.
 export async function appendNote(config, pageId, text) {
   const res = await fetch(`${NOTION_BASE}/blocks/${pageId}/children`, {

@@ -2,7 +2,7 @@
 
 A one-click popup to capture a lead and save it straight into your Notion database.
 
-The popup has two tabs:
+A gear button in the header opens the settings page anytime. The popup has three tabs:
 
 ### New lead
 Fields: Name, Website, LinkedIn URL, Deal Value, Service, Notes (all required) +
@@ -29,6 +29,16 @@ a follow-up without leaving the page you're on.
 - **Also log contact** (ticked by default) sets the **Last contacted** column to today
   — this replicates the "Log contact (today)" Notion button, which can't be pressed
   through the API.
+
+### Pipeline
+An at-a-glance dashboard of the whole database:
+
+- A **line chart** of total Deal Value summed per stage.
+- A **breakdown list**: each stage with its card count and summed deal value, plus a
+  grand total.
+- An **Open CRM ↗** button that opens the Notion database in a new tab.
+
+Numbers are read live when you open the tab; hit **Refresh** to recompute.
 
 ---
 
