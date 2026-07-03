@@ -17,6 +17,8 @@ Email (optional).
 - **Notes** are written into the body of the card, date-stamped (e.g. `Jul 3 - …`),
   just like notes added later (open the lead in Notion to read them).
 - **Deal Stage** is set to **"Lead"** automatically on every save.
+- **URLs** — enter Website / LinkedIn with or without `https://`; they're always saved
+  to Notion with an `https://` scheme (bare domains get it added, `http://` is upgraded).
 - **Duplicate guard** — before saving, the Website and LinkedIn URL are normalized
   (protocol / `www.` / trailing slash stripped) and checked against the database. If
   a match already exists, you get a warning naming the existing card; click **Save**

@@ -52,6 +52,13 @@ export async function fetchDatabase(token, databaseId) {
   return body;
 }
 
+// Ensures a URL is stored with an https:// scheme (upgrades http, adds if missing).
+export function ensureHttps(u) {
+  const s = String(u).trim();
+  if (!s) return "";
+  return "https://" + s.replace(/^\s*https?:\/\//i, "");
+}
+
 // Turns a value into the shape Notion expects for a given property type.
 // Falls back to rich text for anything unusual.
 function formatValue(type, value) {
@@ -65,7 +72,7 @@ function formatValue(type, value) {
     case "phone_number":
       return { phone_number: String(value) };
     case "url":
-      return { url: String(value) };
+      return { url: ensureHttps(value) };
     case "number":
       return { number: Number(value) };
     case "select":
