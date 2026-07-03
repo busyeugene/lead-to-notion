@@ -190,7 +190,7 @@ form.addEventListener("submit", async (e) => {
     linkedin: linkedinInput.value.trim(),
     dealValue: dealValueInput.value.trim(),
     services: [service],
-    notes: notesInput.value.trim()
+    notes: notesInput.value.trim() ? `${dateStamp()} - ${notesInput.value.trim()}` : ""
   };
 
   saveBtn.disabled = true;

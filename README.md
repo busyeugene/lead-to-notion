@@ -14,7 +14,8 @@ Email (optional).
 
 - **Name** goes into your database's title column.
 - **Service** is a row of tag pills pulled live from your database's options (tap one).
-- **Notes** are written into the body of the card (open the lead in Notion to read them).
+- **Notes** are written into the body of the card, date-stamped (e.g. `Jul 3 - …`),
+  just like notes added later (open the lead in Notion to read them).
 - **Deal Stage** is set to **"Lead"** automatically on every save.
 - **Duplicate guard** — before saving, the Website and LinkedIn URL are normalized
   (protocol / `www.` / trailing slash stripped) and checked against the database. If
