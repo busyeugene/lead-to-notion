@@ -3,10 +3,12 @@ import {
   fetchDatabase,
   createPageFromSchema,
   multiSelectOptions,
+  statusOptions,
   searchLeads,
   appendNote,
   findDuplicates,
-  logContact
+  logContact,
+  updateStatus as setCardStatus
 } from "./notion.js";
 
 // "Jul 3" style stamp for note prefixes.
@@ -25,7 +27,8 @@ const saveBtn = document.getElementById("save-btn");
 const statusEl = document.getElementById("status");
 const needsSetup = document.getElementById("needs-setup");
 const loadError = document.getElementById("load-error");
-const serviceBox = document.getElementById("service");
+const serviceSelect = document.getElementById("service");
+const statusSelect = document.getElementById("status-select");
 
 const searchInput = document.getElementById("search");
 const searchBtn = document.getElementById("search-btn");
@@ -64,36 +67,18 @@ document.getElementById("open-options").addEventListener("click", (e) => {
   chrome.runtime.openOptionsPage();
 });
 
-const CHIP_TONES = ["", "g", "p", "o"]; // rotate Notion tag colors
-
-function fillServiceOptions(options) {
-  serviceBox.innerHTML = "";
-  if (!options.length) {
-    serviceBox.innerHTML = `<span class="hint">No service options found in the database.</span>`;
-    return;
+function fillSelect(select, options, placeholder) {
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = options.length ? placeholder : "No options found";
+  select.appendChild(first);
+  for (const name of options) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
   }
-  options.forEach((name, i) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip " + CHIP_TONES[i % CHIP_TONES.length];
-    chip.setAttribute("aria-pressed", "false");
-    chip.textContent = name;
-    chip.addEventListener("click", () => {
-      const wasOn = chip.getAttribute("aria-pressed") === "true";
-      serviceBox.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
-      chip.setAttribute("aria-pressed", wasOn ? "false" : "true");
-    });
-    serviceBox.appendChild(chip);
-  });
-}
-
-function selectedService() {
-  const on = serviceBox.querySelector('.chip[aria-pressed="true"]');
-  return on ? on.textContent : "";
-}
-
-function clearServiceSelection() {
-  serviceBox.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
 }
 
 function disableAll() {
@@ -111,7 +96,9 @@ function disableAll() {
   }
   try {
     schema = await fetchDatabase(config.token, config.databaseId);
-    fillServiceOptions(multiSelectOptions(schema, config.propMap.services));
+    fillSelect(serviceSelect, multiSelectOptions(schema, config.propMap.services), "— choose —");
+    const stOpts = statusOptions(schema, config.propMap.stage);
+    if (stOpts.length) fillSelect(statusSelect, stOpts, "— keep unchanged —");
   } catch (err) {
     loadError.textContent = `Couldn't load your database: ${err.message}`;
     loadError.style.display = "block";
@@ -129,7 +116,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   statusEl.className = "status";
 
-  const service = selectedService();
+  const service = serviceSelect.value;
   if (!service) {
     setStatus(statusEl, "Pick a service.", "err");
     return;
@@ -163,7 +150,6 @@ form.addEventListener("submit", async (e) => {
     await createPageFromSchema(config, schema, fields);
     setStatus(statusEl, "Saved to Notion ✓", "ok");
     form.reset();
-    clearServiceSelection();
     bypassDuplicate = false;
   } catch (err) {
     setStatus(statusEl, `Couldn't save: ${err.message}`, "err");
@@ -216,11 +202,18 @@ appendBtn.addEventListener("click", async () => {
   appendBtn.textContent = "Adding…";
   try {
     await appendNote(config, pageId, `${dateStamp()} - ${text}`);
+    const done = ["Note added"];
     if (logContactCb.checked) {
       await logContact(config, schema, pageId, todayISO());
+      done.push("contact logged");
     }
-    setStatus(updateStatus, logContactCb.checked ? "Note added + contact logged ✓" : "Note added ✓", "ok");
+    if (statusSelect.value) {
+      await setCardStatus(config, schema, pageId, statusSelect.value);
+      done.push(`status → ${statusSelect.value}`);
+    }
+    setStatus(updateStatus, `${done.join(" + ")} ✓`, "ok");
     updateNote.value = "";
+    statusSelect.value = "";
   } catch (err) {
     setStatus(updateStatus, `Couldn't add note: ${err.message}`, "err");
   } finally {

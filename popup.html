@@ -63,8 +63,8 @@
         <div class="field"><label for="dealValue">Deal value ($) *</label>
           <input id="dealValue" type="number" required min="0" step="any" autocomplete="off" /></div>
 
-        <div class="field"><label>Service *</label>
-          <div id="service" class="chips"><span class="hint">Loading options…</span></div></div>
+        <div class="field"><label for="service">Service *</label>
+          <select id="service"><option value="">Loading options…</option></select></div>
 
         <div class="field"><label for="notes">Notes * <span class="hint">saved into the card body</span></label>
           <textarea id="notes" required></textarea></div>
@@ -87,6 +87,9 @@
 
         <div class="field"><label for="update-note">Note to add <span class="hint">a date stamp is added</span></label>
           <textarea id="update-note" placeholder="Appended to the card's body"></textarea></div>
+
+        <div class="field"><label for="status-select">Set status <span class="hint">optional</span></label>
+          <select id="status-select"><option value="">— keep unchanged —</option></select></div>
 
         <label class="checkbox" for="log-contact">
           <input type="checkbox" id="log-contact" checked />

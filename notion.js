@@ -173,6 +173,27 @@ export function multiSelectOptions(schema, columnName) {
   return prop.multi_select.options.map((o) => o.name);
 }
 
+// Pulls the option names for a status column (e.g. Deal Stage).
+export function statusOptions(schema, columnName) {
+  const prop = (schema.properties || {})[columnName];
+  if (!prop || prop.type !== "status") return [];
+  return prop.status.options.map((o) => o.name);
+}
+
+// Sets the status (Deal Stage) of an existing card.
+export async function updateStatus(config, schema, pageId, statusValue) {
+  const col = config.propMap.stage;
+  if (!col || !statusValue || !(schema.properties || {})[col]) return null;
+  const res = await fetch(`${NOTION_BASE}/pages/${pageId}`, {
+    method: "PATCH",
+    headers: headers(config.token),
+    body: JSON.stringify({ properties: { [col]: { status: { name: statusValue } } } })
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.message || `Notion returned ${res.status}`);
+  return body;
+}
+
 // --- Editing existing cards ---------------------------------------------------
 
 export function titlePropertyName(schema) {
