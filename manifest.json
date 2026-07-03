@@ -1,11 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Lead to Notion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Quickly capture a lead and save it straight to your Notion database.",
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "Add lead to Notion",
+    "default_title": "Open Lead → Notion panel",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -17,7 +16,13 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
   "options_page": "options.html",
-  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "sidePanel"],
   "host_permissions": ["https://api.notion.com/*"]
 }

@@ -49,8 +49,8 @@ body {
   background: var(--surface);
 }
 
-/* ============ POPUP (direction C) ============ */
-.app { width: 340px; background: var(--surface); }
+/* ============ POPUP / SIDE PANEL (direction C) ============ */
+.app { width: 100%; min-width: 300px; background: var(--surface); }
 
 .band {
   display: flex; align-items: center; gap: 11px;

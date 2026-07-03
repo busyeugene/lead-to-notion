@@ -39,8 +39,12 @@ const appendBtn = document.getElementById("append-btn");
 const updateStatus = document.getElementById("update-status");
 const logContactCb = document.getElementById("log-contact");
 
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
 const websiteInput = document.getElementById("website");
 const linkedinInput = document.getElementById("linkedin");
+const dealValueInput = document.getElementById("dealValue");
+const notesInput = document.getElementById("notes");
 let bypassDuplicate = false; // set true after we've warned once
 
 const settingsBtn = document.getElementById("settings-btn");
@@ -102,6 +106,47 @@ function disableAll() {
   searchBtn.disabled = true;
 }
 
+// --- Draft auto-save (so the New lead form survives the panel/popup closing) ---
+const DRAFT_KEY = "leadDraft";
+
+function currentDraft() {
+  return {
+    name: nameInput.value, email: emailInput.value, website: websiteInput.value,
+    linkedin: linkedinInput.value, dealValue: dealValueInput.value,
+    service: serviceSelect.value, notes: notesInput.value
+  };
+}
+
+let draftTimer;
+function saveDraftSoon() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => chrome.storage.local.set({ [DRAFT_KEY]: currentDraft() }), 250);
+}
+
+function clearDraft() {
+  clearTimeout(draftTimer);
+  chrome.storage.local.remove(DRAFT_KEY);
+}
+
+async function restoreDraft() {
+  const stored = await chrome.storage.local.get(DRAFT_KEY);
+  const d = stored[DRAFT_KEY];
+  if (!d) return;
+  nameInput.value = d.name || "";
+  emailInput.value = d.email || "";
+  websiteInput.value = d.website || "";
+  linkedinInput.value = d.linkedin || "";
+  dealValueInput.value = d.dealValue || "";
+  notesInput.value = d.notes || "";
+  if (d.service && [...serviceSelect.options].some((o) => o.value === d.service)) {
+    serviceSelect.value = d.service;
+  }
+}
+
+// Persist on every edit of the New lead form.
+form.addEventListener("input", saveDraftSoon);
+form.addEventListener("change", saveDraftSoon);
+
 (async function init() {
   config = await getConfig();
   if (!config.token || !config.databaseId) {
@@ -114,6 +159,7 @@ function disableAll() {
     fillSelect(serviceSelect, multiSelectOptions(schema, config.propMap.services), "— choose —");
     const stOpts = statusOptions(schema, config.propMap.stage);
     if (stOpts.length) fillSelect(statusSelect, stOpts, "— keep unchanged —");
+    await restoreDraft();
   } catch (err) {
     loadError.textContent = `Couldn't load your database: ${err.message}`;
     loadError.style.display = "block";
@@ -138,13 +184,13 @@ form.addEventListener("submit", async (e) => {
   }
 
   const fields = {
-    name: document.getElementById("name").value.trim(),
-    email: document.getElementById("email").value.trim(),
+    name: nameInput.value.trim(),
+    email: emailInput.value.trim(),
     website: websiteInput.value.trim(),
     linkedin: linkedinInput.value.trim(),
-    dealValue: document.getElementById("dealValue").value.trim(),
+    dealValue: dealValueInput.value.trim(),
     services: [service],
-    notes: document.getElementById("notes").value.trim()
+    notes: notesInput.value.trim()
   };
 
   saveBtn.disabled = true;
@@ -165,6 +211,7 @@ form.addEventListener("submit", async (e) => {
     await createPageFromSchema(config, schema, fields);
     setStatus(statusEl, "Saved to Notion ✓", "ok");
     form.reset();
+    clearDraft();
     bypassDuplicate = false;
   } catch (err) {
     setStatus(statusEl, `Couldn't save: ${err.message}`, "err");

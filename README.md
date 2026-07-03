@@ -2,7 +2,11 @@
 
 A one-click popup to capture a lead and save it straight into your Notion database.
 
-A gear button in the header opens the settings page anytime. The popup has three tabs:
+Clicking the toolbar icon opens the extension in Chrome's **side panel**, which stays
+open while you copy things from the page (a regular popup would close). The New lead
+form also **auto-saves as you type** and restores on reopen, so nothing is lost.
+
+A gear button in the header opens the settings page anytime. There are three tabs:
 
 ### New lead
 Fields: Name, Website, LinkedIn URL, Deal Value, Service, Notes (all required) +
@@ -80,7 +84,8 @@ paste the whole URL into the settings page — it'll extract the ID for you.
 
 ## 5. Configure it
 
-1. Right-click the extension icon → **Options** (or click it → "Open settings").
+1. Click the toolbar icon to open the side panel, then the **⚙ gear** (top-right) →
+   settings. (Or right-click the icon → **Options**.)
 2. Paste your **token** and **database ID**.
 3. Click **Test connection** — it will confirm and list your database's columns
    with their types.
@@ -92,7 +97,9 @@ paste the whole URL into the settings page — it'll extract the ID for you.
 
 ## 6. Use it
 
-Click the toolbar icon, fill in the lead, hit **Save to Notion**. Done.
+Click the toolbar icon to open the side panel, fill in the lead, hit **Save to
+Notion**. The panel stays open while you switch tabs and copy details from the page,
+and your input is auto-saved as a draft until you save. Done.
 
 ---
 
