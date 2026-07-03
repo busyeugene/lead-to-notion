@@ -293,9 +293,10 @@ export async function logContact(config, schema, pageId, isoDate) {
   return body;
 }
 
-// Aggregates every card by Deal Stage: count and summed Deal Value.
-// Returns { rows: [{stage, count, sum}], total: {count, sum}, url }.
-export async function computePipeline(config, schema) {
+// Aggregates cards by Deal Stage: count and summed Deal Value.
+// `onlyStages` (optional) restricts and orders which stages are returned; the
+// total covers only those. Returns { rows: [{stage, count, sum}], total, url }.
+export async function computePipeline(config, schema, onlyStages) {
   const stageCol = config.propMap.stage;
   const valueCol = config.propMap.dealValue;
   const stages = statusOptions(schema, stageCol);
@@ -324,7 +325,10 @@ export async function computePipeline(config, schema) {
     cursor = body.has_more ? body.next_cursor : null;
   } while (cursor);
 
-  const rows = Object.keys(totals).map((stage) => ({ stage, ...totals[stage] }));
+  const wanted = onlyStages && onlyStages.length
+    ? onlyStages.filter((s) => s in totals)
+    : Object.keys(totals);
+  const rows = wanted.map((stage) => ({ stage, count: totals[stage].count, sum: totals[stage].sum }));
   const total = rows.reduce((a, r) => ({ count: a.count + r.count, sum: a.sum + r.sum }), { count: 0, sum: 0 });
   return { rows, total, url: schema.url };
 }

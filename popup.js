@@ -254,6 +254,9 @@ appendBtn.addEventListener("click", async () => {
 });
 
 // --- Pipeline (stats) ---
+// Only the active-pipeline stages are shown; closed/archived live in the CRM.
+const PIPELINE_STAGES = ["Lead", "Qualified", "Proposal", "Negotiation"];
+
 function money(n) {
   if (!n) return "$0";
   const abs = Math.abs(n);
@@ -301,7 +304,7 @@ async function loadStats() {
   statsTotalEl.innerHTML = "";
   statsRefresh.disabled = true;
   try {
-    const { rows, total, url } = await computePipeline(config, schema);
+    const { rows, total, url } = await computePipeline(config, schema, PIPELINE_STAGES);
     chartEl.innerHTML = renderChart(rows);
     stageListEl.innerHTML = rows.map((r) =>
       `<li><span class="sname">${r.stage}</span><span class="scount">${r.count}</span><span class="ssum">${money(r.sum)}</span></li>`

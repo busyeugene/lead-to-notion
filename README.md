@@ -31,14 +31,16 @@ a follow-up without leaving the page you're on.
   through the API.
 
 ### Pipeline
-An at-a-glance dashboard of the whole database:
+An at-a-glance dashboard of the **active** pipeline — Lead, Qualified, Proposal,
+Negotiation (closed/archived stages are left for the CRM itself):
 
 - A **line chart** of total Deal Value summed per stage.
-- A **breakdown list**: each stage with its card count and summed deal value, plus a
-  grand total.
+- A **breakdown list**: each of the four stages with its card count and summed deal
+  value, plus a total across the four.
 - An **Open CRM ↗** button that opens the Notion database in a new tab.
 
-Numbers are read live when you open the tab; hit **Refresh** to recompute.
+Numbers are read live when you open the tab; hit **Refresh** to recompute. The stage
+list lives in `PIPELINE_STAGES` in [popup.js](popup.js) if you want to change it.
 
 ---
 
