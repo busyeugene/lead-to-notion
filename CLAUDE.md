@@ -46,8 +46,12 @@ directly (allowed cross-origin because `host_permissions` includes
 
 ### Key behaviors
 - **New lead:** required fields except Email. Deal Stage is always set to `"Lead"`.
-  Before saving, `findDuplicates` normalizes Website/LinkedIn (strip protocol/`www.`/
-  trailing slash, lowercase) and checks the DB; a match warns once, second click saves.
+  Notes are date-stamped (`Jul 3 - …`) into the card body, same as the Add note tab.
+  Website/LinkedIn accept bare domains (inputs are `type="text"`, not `url`) and are
+  stored with an `https://` scheme via `ensureHttps` (applied to any url property in
+  `formatValue`). Before saving, `findDuplicates` normalizes Website/LinkedIn (strip
+  protocol/`www.`/trailing slash, lowercase) and checks the DB; a match warns once,
+  second click saves.
 - **Add note:** searches by **title** only (`searchLeads`), appends a date-stamped
   paragraph (`Jul 3 - …`) to the card body, optionally logs contact (sets Last
   contacted = today, replicating the "Log contact (today)" Notion button, which the
