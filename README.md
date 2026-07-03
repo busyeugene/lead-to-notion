@@ -23,8 +23,9 @@ recently edited cards), pick one, and append a note to its body — handy for lo
 a follow-up without leaving the page you're on.
 
 - Each note is **date-stamped** automatically (e.g. `Jul 3 - your note`).
-- **Set status** (optional) changes the card's Deal Stage at the same time — leave it
-  on "keep unchanged" to only add the note.
+- **Set status** (optional) — when you pick a card, this dropdown shows its **current**
+  Deal Stage (the status also appears next to each card in the results list). Change it
+  to move the card; leave it as-is to only add the note.
 - **Also log contact** (ticked by default) sets the **Last contacted** column to today
   — this replicates the "Log contact (today)" Notion button, which can't be pressed
   through the API.

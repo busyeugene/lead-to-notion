@@ -206,6 +206,10 @@ function titleText(page, titleName) {
   return rt.map((t) => t.plain_text).join("") || "(untitled)";
 }
 
+function statusText(page, col) {
+  return page.properties?.[col]?.status?.name || "";
+}
+
 // Searches the database by card title. Empty query returns recently edited cards.
 export async function searchLeads(config, schema, query) {
   const titleName = titlePropertyName(schema);
@@ -223,7 +227,11 @@ export async function searchLeads(config, schema, query) {
   });
   const body = await res.json();
   if (!res.ok) throw new Error(body.message || `Notion returned ${res.status}`);
-  return (body.results || []).map((page) => ({ id: page.id, title: titleText(page, titleName) }));
+  return (body.results || []).map((page) => ({
+    id: page.id,
+    title: titleText(page, titleName),
+    status: statusText(page, config.propMap.stage)
+  }));
 }
 
 // Normalizes a URL for comparison: lowercase, no protocol / www / trailing slash.

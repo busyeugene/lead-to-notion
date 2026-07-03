@@ -42,6 +42,9 @@ const websiteInput = document.getElementById("website");
 const linkedinInput = document.getElementById("linkedin");
 let bypassDuplicate = false; // set true after we've warned once
 
+let statusById = {};   // card id -> current status name
+let originalStatus = ""; // selected card's status, to detect real changes
+
 let config;
 let schema; // fetched once on open, reused everywhere
 
@@ -160,8 +163,18 @@ form.addEventListener("submit", async (e) => {
 });
 
 // --- Add note to existing card ---
+function syncStatusToCard() {
+  originalStatus = statusById[resultsSelect.value] || "";
+  // Show the card's current status in the dropdown (if it's a known option).
+  const hasOption = [...statusSelect.options].some((o) => o.value === originalStatus);
+  statusSelect.value = hasOption ? originalStatus : "";
+}
+
 async function runSearch() {
   updateStatus.className = "status";
+  statusById = {};
+  originalStatus = "";
+  statusSelect.value = "";
   resultsSelect.innerHTML = `<option value="">Searching…</option>`;
   try {
     const leads = await searchLeads(config, schema, searchInput.value.trim());
@@ -175,9 +188,10 @@ async function runSearch() {
     placeholder.textContent = `— pick one of ${leads.length} —`;
     resultsSelect.appendChild(placeholder);
     for (const lead of leads) {
+      statusById[lead.id] = lead.status;
       const opt = document.createElement("option");
       opt.value = lead.id;
-      opt.textContent = lead.title;
+      opt.textContent = lead.status ? `${lead.title}  ·  ${lead.status}` : lead.title;
       resultsSelect.appendChild(opt);
     }
   } catch (err) {
@@ -185,6 +199,8 @@ async function runSearch() {
     setStatus(updateStatus, err.message, "err");
   }
 }
+
+resultsSelect.addEventListener("change", syncStatusToCard);
 
 searchBtn.addEventListener("click", runSearch);
 searchInput.addEventListener("keydown", (e) => {
@@ -207,13 +223,16 @@ appendBtn.addEventListener("click", async () => {
       await logContact(config, schema, pageId, todayISO());
       done.push("contact logged");
     }
-    if (statusSelect.value) {
+    if (statusSelect.value && statusSelect.value !== originalStatus) {
       await setCardStatus(config, schema, pageId, statusSelect.value);
       done.push(`status → ${statusSelect.value}`);
+      originalStatus = statusSelect.value;
+      statusById[pageId] = statusSelect.value;
+      const opt = [...resultsSelect.options].find((o) => o.value === pageId);
+      if (opt) opt.textContent = `${opt.textContent.split("  ·  ")[0]}  ·  ${statusSelect.value}`;
     }
     setStatus(updateStatus, `${done.join(" + ")} ✓`, "ok");
     updateNote.value = "";
-    statusSelect.value = "";
   } catch (err) {
     setStatus(updateStatus, `Couldn't add note: ${err.message}`, "err");
   } finally {
