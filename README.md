@@ -23,6 +23,9 @@ and Notes (optional).
 - **Deal Stage** is set to **"Lead"** automatically on every save.
 - **URLs** — enter Website / LinkedIn with or without `https://`; they're always saved
   to Notion with an `https://` scheme (bare domains get it added, `http://` is upgraded).
+- **Link mix-up check** — warns if the Website looks like a LinkedIn link, or the
+  LinkedIn field isn't a `linkedin.com` link (catches paste swaps). Click Save again to
+  keep them as-is.
 - **Duplicate guard** — before saving, the Website and LinkedIn URL are normalized
   (protocol / `www.` / trailing slash stripped) and checked against the database. If
   a match already exists, you get a warning naming the existing card; click **Save**

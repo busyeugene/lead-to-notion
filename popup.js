@@ -49,6 +49,7 @@ const linkedinInput = document.getElementById("linkedin");
 const dealValueInput = document.getElementById("dealValue");
 const notesInput = document.getElementById("notes");
 let bypassDuplicate = false; // set true after we've warned once
+let bypassUrlCheck = false;  // set true after the link mix-up warning
 
 const settingsBtn = document.getElementById("settings-btn");
 const statsRefresh = document.getElementById("stats-refresh");
@@ -187,9 +188,9 @@ form.addEventListener("change", saveDraftSoon);
   }
 })();
 
-// Editing either URL clears a pending duplicate warning.
+// Editing either URL clears the pending duplicate / link-mixup warnings.
 [websiteInput, linkedinInput].forEach((el) =>
-  el.addEventListener("input", () => { bypassDuplicate = false; })
+  el.addEventListener("input", () => { bypassDuplicate = false; bypassUrlCheck = false; })
 );
 
 // --- New lead ---
@@ -221,6 +222,20 @@ form.addEventListener("submit", async (e) => {
     notes: notesInput.value.trim() ? `${dateStamp()} - ${notesInput.value.trim()}` : ""
   };
 
+  // Link mix-up double-check (soft; click Save again to keep as-is).
+  if (!bypassUrlCheck) {
+    const w = fields.website.toLowerCase();
+    const l = fields.linkedin.toLowerCase();
+    const issues = [];
+    if (w.includes("linkedin.com")) issues.push("Website looks like a LinkedIn link");
+    if (l && !l.includes("linkedin.com")) issues.push("LinkedIn isn't a linkedin.com link");
+    if (issues.length) {
+      setStatus(statusEl, `⚠ ${issues.join("; ")}. Click Save again to keep them.`, "err");
+      bypassUrlCheck = true;
+      return;
+    }
+  }
+
   saveBtn.disabled = true;
   saveBtn.textContent = "Saving…";
   try {
@@ -242,6 +257,7 @@ form.addEventListener("submit", async (e) => {
     clearDraft();
     applyDefaults();
     bypassDuplicate = false;
+    bypassUrlCheck = false;
   } catch (err) {
     setStatus(statusEl, `Couldn't save: ${err.message}`, "err");
   } finally {

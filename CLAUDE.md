@@ -51,6 +51,8 @@ directly (allowed cross-origin because `host_permissions` includes
   {Company}"`, where Company comes from the Website domain via `companyFromWebsite`
   (strip protocol/`www.`/path, take the first label, capitalize).
   Notes are date-stamped (`Jul 3 - …`) into the card body, same as the Add note tab.
+  A **link mix-up check** warns (soft, `bypassUrlCheck`) if Website contains
+  `linkedin.com` or LinkedIn doesn't.
   Website/LinkedIn accept bare domains (inputs are `type="text"`, not `url`) and are
   stored with an `https://` scheme via `ensureHttps` (applied to any url property in
   `formatValue`). Before saving, `findDuplicates` normalizes Website/LinkedIn (strip
