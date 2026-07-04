@@ -49,7 +49,9 @@ directly (allowed cross-origin because `host_permissions` includes
   draft overrides them): Deal Value `2500`, Service `Discovery`, Source `Manual`. Deal
   Stage is always set to `"Lead"`. The **title** is composed as `"{typed name} x
   {Company}"`, where Company comes from the Website domain via `companyFromWebsite`
-  (strip protocol/`www.`/path, take the first label, capitalize).
+  (strip protocol/`www.`/path, take the first label, capitalize). This shows in an
+  editable **Card title** field (`#card-title`) that auto-updates from Name+Website
+  until the user edits it (divergence tracked via `lastAutoTitle`); its value is saved.
   Notes are date-stamped (`Jul 3 - …`) into the card body, same as the Add note tab.
   A **link mix-up check** warns (soft, `bypassUrlCheck`) if Website contains
   `linkedin.com` or LinkedIn doesn't.
@@ -66,7 +68,9 @@ directly (allowed cross-origin because `host_permissions` includes
 - **Pipeline:** `computePipeline` paginates the whole DB and aggregates count + summed
   Deal Value per stage. The popup restricts to `PIPELINE_STAGES`
   (`["Lead","Qualified","Proposal","Negotiation"]`) and draws an inline-SVG line chart
-  + breakdown + total, with an Open-CRM link (`schema.url`).
+  + breakdown + total + a **weighted forecast** (Σ stage sum × `STAGE_WEIGHTS`:
+  Lead .1 / Qualified .25 / Proposal .5 / Negotiation .75), with an Open-CRM link
+  (`schema.url`).
 
 ## Conventions
 - Popup element IDs are load-bearing (JS queries them) — keep them when editing HTML.

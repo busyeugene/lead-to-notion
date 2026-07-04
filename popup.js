@@ -43,6 +43,7 @@ const updateStatus = document.getElementById("update-status");
 const logContactCb = document.getElementById("log-contact");
 
 const nameInput = document.getElementById("name");
+const titleInput = document.getElementById("card-title");
 const emailInput = document.getElementById("email");
 const websiteInput = document.getElementById("website");
 const linkedinInput = document.getElementById("linkedin");
@@ -56,6 +57,8 @@ const statsRefresh = document.getElementById("stats-refresh");
 const chartEl = document.getElementById("chart");
 const stageListEl = document.getElementById("stage-list");
 const statsTotalEl = document.getElementById("stats-total");
+const statsForecastEl = document.getElementById("stats-forecast");
+const statsWeightsEl = document.getElementById("stats-weights");
 const openCrmLink = document.getElementById("open-crm");
 const statsStatusEl = document.getElementById("stats-status");
 let statsLoaded = false;
@@ -116,6 +119,24 @@ function applyDefaults() {
   setSelectIfPresent(sourceSelect, "Manual");
 }
 
+// --- Card title preview: auto-compose "Name x Company", but stay editable ---
+let lastAutoTitle = "";
+function composeTitle() {
+  const person = nameInput.value.trim();
+  const company = companyFromWebsite(websiteInput.value);
+  return person && company ? `${person} x ${company}` : person;
+}
+function updateTitlePreview() {
+  const composed = composeTitle();
+  // Only overwrite while the user hasn't manually diverged from our suggestion.
+  if (titleInput.value === lastAutoTitle || titleInput.value === "") {
+    titleInput.value = composed;
+  }
+  lastAutoTitle = composed;
+}
+nameInput.addEventListener("input", updateTitlePreview);
+websiteInput.addEventListener("input", updateTitlePreview);
+
 function disableAll() {
   saveBtn.disabled = true;
   appendBtn.disabled = true;
@@ -127,8 +148,8 @@ const DRAFT_KEY = "leadDraft";
 
 function currentDraft() {
   return {
-    name: nameInput.value, email: emailInput.value, website: websiteInput.value,
-    linkedin: linkedinInput.value, dealValue: dealValueInput.value,
+    name: nameInput.value, title: titleInput.value, email: emailInput.value,
+    website: websiteInput.value, linkedin: linkedinInput.value, dealValue: dealValueInput.value,
     service: serviceSelect.value, source: sourceSelect.value, notes: notesInput.value
   };
 }
@@ -149,6 +170,7 @@ async function restoreDraft() {
   const d = stored[DRAFT_KEY];
   if (!d) return;
   nameInput.value = d.name || "";
+  titleInput.value = d.title || "";
   emailInput.value = d.email || "";
   websiteInput.value = d.website || "";
   linkedinInput.value = d.linkedin || "";
@@ -181,6 +203,7 @@ form.addEventListener("change", saveDraftSoon);
     if (stOpts.length) fillSelect(statusSelect, stOpts, "— keep unchanged —");
     applyDefaults();
     await restoreDraft();
+    updateTitlePreview();
   } catch (err) {
     loadError.textContent = `Couldn't load your database: ${err.message}`;
     loadError.style.display = "block";
@@ -209,10 +232,13 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const person = nameInput.value.trim();
-  const company = companyFromWebsite(websiteInput.value);
+  const title = titleInput.value.trim();
+  if (!title) {
+    setStatus(statusEl, "Enter a card title.", "err");
+    return;
+  }
   const fields = {
-    name: company ? `${person} x ${company}` : person,
+    name: title,
     email: emailInput.value.trim(),
     website: websiteInput.value.trim(),
     linkedin: linkedinInput.value.trim(),
@@ -256,6 +282,7 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     clearDraft();
     applyDefaults();
+    lastAutoTitle = "";
     bypassDuplicate = false;
     bypassUrlCheck = false;
   } catch (err) {
@@ -348,6 +375,9 @@ appendBtn.addEventListener("click", async () => {
 // --- Pipeline (stats) ---
 // Only the active-pipeline stages are shown; closed/archived live in the CRM.
 const PIPELINE_STAGES = ["Lead", "Qualified", "Proposal", "Negotiation"];
+// Win-probability weight per stage, used for the weighted forecast.
+const STAGE_WEIGHTS = { Lead: 0.1, Qualified: 0.25, Proposal: 0.5, Negotiation: 0.75 };
+const pctOf = (stage) => Math.round((STAGE_WEIGHTS[stage] ?? 0) * 100);
 
 function money(n) {
   if (!n) return "$0";
@@ -394,14 +424,19 @@ async function loadStats() {
   chartEl.innerHTML = `<span class="hint">Loading…</span>`;
   stageListEl.innerHTML = "";
   statsTotalEl.innerHTML = "";
+  statsForecastEl.innerHTML = "";
+  statsWeightsEl.textContent = "";
   statsRefresh.disabled = true;
   try {
     const { rows, total, url } = await computePipeline(config, schema, PIPELINE_STAGES);
     chartEl.innerHTML = renderChart(rows);
     stageListEl.innerHTML = rows.map((r) =>
-      `<li><span class="sname">${r.stage}</span><span class="scount">${r.count}</span><span class="ssum">${money(r.sum)}</span></li>`
+      `<li><span class="sname">${r.stage}<span class="wt">×${pctOf(r.stage)}%</span></span><span class="scount">${r.count}</span><span class="ssum">${money(r.sum)}</span></li>`
     ).join("");
     statsTotalEl.innerHTML = `<span class="sname">Total</span><span class="scount">${total.count}</span><span class="ssum">${money(total.sum)}</span>`;
+    const weighted = rows.reduce((a, r) => a + r.sum * (STAGE_WEIGHTS[r.stage] ?? 0), 0);
+    statsForecastEl.innerHTML = `<span class="sname">Weighted forecast</span><span class="scount"></span><span class="ssum">${money(weighted)}</span>`;
+    statsWeightsEl.textContent = "Weights · " + PIPELINE_STAGES.map((s) => `${s} ${pctOf(s)}%`).join(" · ");
     if (url) { openCrmLink.href = url; openCrmLink.style.display = ""; }
     else openCrmLink.style.display = "none";
     statsLoaded = true;

@@ -12,9 +12,11 @@ A gear button in the header opens the settings page anytime. There are three tab
 Fields: Name, Website, LinkedIn URL, Deal Value, Service, Source (required) + Email
 and Notes (optional).
 
-- **Name** — type the person's first + last name; on save the card title becomes
-  `Name x Company`, where Company is derived from the Website domain (drops `www.`,
-  the path, and the `.com`/TLD, then capitalizes — e.g. `www.acme.com` → `Acme`).
+- **Name → Card title** — type the person's first + last name; the **Card title**
+  field auto-composes `Name x Company`, where Company is derived from the Website domain
+  (drops `www.`, the path, and the `.com`/TLD, then capitalizes — e.g. `www.acme.com` →
+  `Acme`). The Card title is **fully editable** — tweak it and it stops auto-updating;
+  whatever it holds is what's saved as the Notion page title.
 - **Sensible defaults on open** (an in-progress draft overrides them): Deal Value
   **2500**, Service **Discovery**, Source **Manual** — all changeable per lead.
 - **Service** and **Source** are dropdowns pulled live from your database's options.
@@ -49,8 +51,11 @@ An at-a-glance dashboard of the **active** pipeline — Lead, Qualified, Proposa
 Negotiation (closed/archived stages are left for the CRM itself):
 
 - A **line chart** of total Deal Value summed per stage.
-- A **breakdown list**: each of the four stages with its card count and summed deal
-  value, plus a total across the four.
+- A **breakdown list**: each of the four stages (with its win-probability weight), its
+  card count and summed deal value, plus a total across the four.
+- A **weighted forecast**: each stage's summed value × its win probability
+  (Lead 10% · Qualified 25% · Proposal 50% · Negotiation 75%), summed. Weights live in
+  `STAGE_WEIGHTS` in [popup.js](popup.js).
 - An **Open CRM ↗** button that opens the Notion database in a new tab.
 
 Numbers are read live when you open the tab; hit **Refresh** to recompute. The stage

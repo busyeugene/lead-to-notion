@@ -165,6 +165,10 @@ a { color: var(--blue); }
 .stage-list .ssum, .stats-total .ssum { font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; color: var(--text); }
 .stats-total { border-bottom: none; border-top: 1px solid var(--line); font-weight: 600; margin-bottom: 2px; }
 .stats-total .sname { font-weight: 600; }
+.stats-total.forecast { border-top: none; padding-top: 0; }
+.stats-total.forecast .sname, .stats-total.forecast .ssum { color: var(--blue-strong); }
+.stage-list .wt { color: var(--text-faint); font-size: 10.5px; font-weight: 400; margin-left: 5px; }
+#stats-weights { margin-top: 1px; }
 
 /* ============ OPTIONS PAGE ============ */
 .options { max-width: 560px; margin: 0 auto; padding: 32px 24px 56px; }

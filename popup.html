@@ -55,8 +55,11 @@
 
       <!-- NEW LEAD -->
       <form id="lead-form" class="panel" data-panel="new">
-        <div class="field"><label for="name">Name * <span class="hint">first + last — company added from the website</span></label>
+        <div class="field"><label for="name">Name * <span class="hint">first + last name</span></label>
           <input id="name" type="text" required autocomplete="off" placeholder="John Smith" /></div>
+
+        <div class="field"><label for="card-title">Card title * <span class="hint">auto: Name x Company — edit if needed</span></label>
+          <input id="card-title" type="text" required autocomplete="off" placeholder="John Smith x Acme" /></div>
 
         <div class="field"><label for="email">Email <span class="hint">optional</span></label>
           <input id="email" type="email" autocomplete="off" placeholder="—" /></div>
@@ -119,6 +122,8 @@
         <div id="chart" class="chart"><span class="hint">Loading…</span></div>
         <ul id="stage-list" class="stage-list"></ul>
         <div id="stats-total" class="stats-total"></div>
+        <div id="stats-forecast" class="stats-total forecast"></div>
+        <div id="stats-weights" class="hint"></div>
         <a id="open-crm" class="primary" target="_blank" rel="noopener noreferrer">Open CRM ↗</a>
         <div id="stats-status" class="status"></div>
       </div>
