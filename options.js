@@ -8,6 +8,7 @@ const els = {
   mapLinkedin: document.getElementById("map-linkedin"),
   mapDealValue: document.getElementById("map-dealValue"),
   mapServices: document.getElementById("map-services"),
+  mapSource: document.getElementById("map-source"),
   mapStage: document.getElementById("map-stage"),
   mapLastContacted: document.getElementById("map-lastContacted"),
   testBtn: document.getElementById("test-btn"),
@@ -37,6 +38,7 @@ function showStatus(el, message, kind) {
   els.mapLinkedin.value = cfg.propMap.linkedin ?? DEFAULT_PROP_MAP.linkedin;
   els.mapDealValue.value = cfg.propMap.dealValue ?? DEFAULT_PROP_MAP.dealValue;
   els.mapServices.value = cfg.propMap.services ?? DEFAULT_PROP_MAP.services;
+  els.mapSource.value = cfg.propMap.source ?? DEFAULT_PROP_MAP.source;
   els.mapStage.value = cfg.propMap.stage ?? DEFAULT_PROP_MAP.stage;
   els.mapLastContacted.value = cfg.propMap.lastContacted ?? DEFAULT_PROP_MAP.lastContacted;
 })();
@@ -81,6 +83,7 @@ els.saveBtn.addEventListener("click", async () => {
       linkedin: els.mapLinkedin.value.trim(),
       dealValue: els.mapDealValue.value.trim(),
       services: els.mapServices.value.trim(),
+      source: els.mapSource.value.trim(),
       stage: els.mapStage.value.trim(),
       lastContacted: els.mapLastContacted.value.trim()
     }

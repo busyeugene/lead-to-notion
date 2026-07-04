@@ -55,8 +55,8 @@
 
       <!-- NEW LEAD -->
       <form id="lead-form" class="panel" data-panel="new">
-        <div class="field"><label for="name">Name *</label>
-          <input id="name" type="text" required autocomplete="off" /></div>
+        <div class="field"><label for="name">Name * <span class="hint">first + last — company added from the website</span></label>
+          <input id="name" type="text" required autocomplete="off" placeholder="John Smith" /></div>
 
         <div class="field"><label for="email">Email <span class="hint">optional</span></label>
           <input id="email" type="email" autocomplete="off" placeholder="—" /></div>
@@ -73,8 +73,11 @@
         <div class="field"><label for="service">Service *</label>
           <select id="service"><option value="">Loading options…</option></select></div>
 
-        <div class="field"><label for="notes">Notes * <span class="hint">saved into the card body</span></label>
-          <textarea id="notes" required></textarea></div>
+        <div class="field"><label for="source">Source *</label>
+          <select id="source"><option value="">Loading options…</option></select></div>
+
+        <div class="field"><label for="notes">Notes <span class="hint">optional · saved into the card body</span></label>
+          <textarea id="notes"></textarea></div>
 
         <button type="submit" class="primary" id="save-btn">Save to Notion</button>
         <div id="status" class="status"></div>

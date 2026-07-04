@@ -39,13 +39,17 @@ directly (allowed cross-origin because `host_permissions` includes
   user's "CRM" database:
   - `email` → Email (email) · `website` → Website (url) · `linkedin` → LinkedIn URL (url)
   - `dealValue` → Deal Value (number) · `services` → Service(s) (multi_select)
-  - `stage` → Deal Stage (status) · `lastContacted` → Last contacted (date)
+  - `source` → Source (select) · `stage` → Deal Stage (status) · `lastContacted` → Last contacted (date)
   - Name → the title column (auto). Notes → the page **body** (paragraph block), not a property.
 - Config stored in `chrome.storage.local`: `{ token, databaseId, propMap }`.
   `normalizeId()` on the options page extracts the 32-char id from a pasted URL.
 
 ### Key behaviors
-- **New lead:** required fields except Email. Deal Stage is always set to `"Lead"`.
+- **New lead:** required fields except Email and Notes. Defaults on open (a restored
+  draft overrides them): Deal Value `2500`, Service `Discovery`, Source `Manual`. Deal
+  Stage is always set to `"Lead"`. The **title** is composed as `"{typed name} x
+  {Company}"`, where Company comes from the Website domain via `companyFromWebsite`
+  (strip protocol/`www.`/path, take the first label, capitalize).
   Notes are date-stamped (`Jul 3 - …`) into the card body, same as the Add note tab.
   Website/LinkedIn accept bare domains (inputs are `type="text"`, not `url`) and are
   stored with an `https://` scheme via `ensureHttps` (applied to any url property in

@@ -14,6 +14,7 @@ export const DEFAULT_PROP_MAP = {
   linkedin: "LinkedIn URL",
   dealValue: "Deal Value",
   services: "Service(s)",
+  source: "Source",
   stage: "Deal Stage",
   lastContacted: "Last contacted"
 };
@@ -116,7 +117,8 @@ export function buildProperties(schema, propMap, fields) {
     website: propMap.website,
     linkedin: propMap.linkedin,
     dealValue: propMap.dealValue,
-    services: propMap.services
+    services: propMap.services,
+    source: propMap.source
   };
 
   for (const [field, columnName] of Object.entries(mapping)) {
@@ -185,6 +187,28 @@ export function statusOptions(schema, columnName) {
   const prop = (schema.properties || {})[columnName];
   if (!prop || prop.type !== "status") return [];
   return prop.status.options.map((o) => o.name);
+}
+
+// Pulls option names for any choice column (select / multi_select / status).
+export function optionsFor(schema, columnName) {
+  const prop = (schema.properties || {})[columnName];
+  if (!prop) return [];
+  if (prop.type === "select") return prop.select.options.map((o) => o.name);
+  if (prop.type === "multi_select") return prop.multi_select.options.map((o) => o.name);
+  if (prop.type === "status") return prop.status.options.map((o) => o.name);
+  return [];
+}
+
+// Derives a company label from a website domain: strips protocol/www/path and TLD,
+// then capitalizes. e.g. "https://www.acme.com/team" -> "Acme".
+export function companyFromWebsite(url) {
+  const host = String(url).trim().toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0];
+  const label = host.split(".")[0];
+  if (!label) return "";
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 // Sets the status (Deal Stage) of an existing card.

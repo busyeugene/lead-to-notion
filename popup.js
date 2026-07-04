@@ -4,6 +4,8 @@ import {
   createPageFromSchema,
   multiSelectOptions,
   statusOptions,
+  optionsFor,
+  companyFromWebsite,
   searchLeads,
   appendNote,
   findDuplicates,
@@ -29,6 +31,7 @@ const statusEl = document.getElementById("status");
 const needsSetup = document.getElementById("needs-setup");
 const loadError = document.getElementById("load-error");
 const serviceSelect = document.getElementById("service");
+const sourceSelect = document.getElementById("source");
 const statusSelect = document.getElementById("status-select");
 
 const searchInput = document.getElementById("search");
@@ -100,6 +103,18 @@ function fillSelect(select, options, placeholder) {
   }
 }
 
+function setSelectIfPresent(select, wanted) {
+  const opt = [...select.options].find((o) => o.value.toLowerCase() === String(wanted).toLowerCase());
+  if (opt) select.value = opt.value;
+}
+
+// Fresh-form defaults (applied on open and after a save; a restored draft overrides).
+function applyDefaults() {
+  if (!dealValueInput.value) dealValueInput.value = "2500";
+  setSelectIfPresent(serviceSelect, "Discovery");
+  setSelectIfPresent(sourceSelect, "Manual");
+}
+
 function disableAll() {
   saveBtn.disabled = true;
   appendBtn.disabled = true;
@@ -113,7 +128,7 @@ function currentDraft() {
   return {
     name: nameInput.value, email: emailInput.value, website: websiteInput.value,
     linkedin: linkedinInput.value, dealValue: dealValueInput.value,
-    service: serviceSelect.value, notes: notesInput.value
+    service: serviceSelect.value, source: sourceSelect.value, notes: notesInput.value
   };
 }
 
@@ -141,6 +156,9 @@ async function restoreDraft() {
   if (d.service && [...serviceSelect.options].some((o) => o.value === d.service)) {
     serviceSelect.value = d.service;
   }
+  if (d.source && [...sourceSelect.options].some((o) => o.value === d.source)) {
+    sourceSelect.value = d.source;
+  }
 }
 
 // Persist on every edit of the New lead form.
@@ -157,8 +175,10 @@ form.addEventListener("change", saveDraftSoon);
   try {
     schema = await fetchDatabase(config.token, config.databaseId);
     fillSelect(serviceSelect, multiSelectOptions(schema, config.propMap.services), "— choose —");
+    fillSelect(sourceSelect, optionsFor(schema, config.propMap.source), "— choose —");
     const stOpts = statusOptions(schema, config.propMap.stage);
     if (stOpts.length) fillSelect(statusSelect, stOpts, "— keep unchanged —");
+    applyDefaults();
     await restoreDraft();
   } catch (err) {
     loadError.textContent = `Couldn't load your database: ${err.message}`;
@@ -182,14 +202,22 @@ form.addEventListener("submit", async (e) => {
     setStatus(statusEl, "Pick a service.", "err");
     return;
   }
+  const source = sourceSelect.value;
+  if (!source) {
+    setStatus(statusEl, "Pick a source.", "err");
+    return;
+  }
 
+  const person = nameInput.value.trim();
+  const company = companyFromWebsite(websiteInput.value);
   const fields = {
-    name: nameInput.value.trim(),
+    name: company ? `${person} x ${company}` : person,
     email: emailInput.value.trim(),
     website: websiteInput.value.trim(),
     linkedin: linkedinInput.value.trim(),
     dealValue: dealValueInput.value.trim(),
     services: [service],
+    source,
     notes: notesInput.value.trim() ? `${dateStamp()} - ${notesInput.value.trim()}` : ""
   };
 
@@ -209,9 +237,10 @@ form.addEventListener("submit", async (e) => {
       }
     }
     await createPageFromSchema(config, schema, fields);
-    setStatus(statusEl, "Saved to Notion ✓", "ok");
+    setStatus(statusEl, `Saved “${fields.name}” ✓`, "ok");
     form.reset();
     clearDraft();
+    applyDefaults();
     bypassDuplicate = false;
   } catch (err) {
     setStatus(statusEl, `Couldn't save: ${err.message}`, "err");

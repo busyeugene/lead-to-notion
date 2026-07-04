@@ -9,11 +9,15 @@ form also **auto-saves as you type** and restores on reopen, so nothing is lost.
 A gear button in the header opens the settings page anytime. There are three tabs:
 
 ### New lead
-Fields: Name, Website, LinkedIn URL, Deal Value, Service, Notes (all required) +
-Email (optional).
+Fields: Name, Website, LinkedIn URL, Deal Value, Service, Source (required) + Email
+and Notes (optional).
 
-- **Name** goes into your database's title column.
-- **Service** is a row of tag pills pulled live from your database's options (tap one).
+- **Name** — type the person's first + last name; on save the card title becomes
+  `Name x Company`, where Company is derived from the Website domain (drops `www.`,
+  the path, and the `.com`/TLD, then capitalizes — e.g. `www.acme.com` → `Acme`).
+- **Sensible defaults on open** (an in-progress draft overrides them): Deal Value
+  **2500**, Service **Discovery**, Source **Manual** — all changeable per lead.
+- **Service** and **Source** are dropdowns pulled live from your database's options.
 - **Notes** are written into the body of the card, date-stamped (e.g. `Jul 3 - …`),
   just like notes added later (open the lead in Notion to read them).
 - **Deal Stage** is set to **"Lead"** automatically on every save.
