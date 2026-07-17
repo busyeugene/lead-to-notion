@@ -10,7 +10,12 @@ from the page. The New lead form **auto-saves a draft** to `chrome.storage.local
 (`leadDraft`) on every edit and restores it on open, so nothing is lost if the panel
 closes; the draft is cleared on a successful save.
 
-Repo: https://github.com/busyeugene/lead-to-notion (private).
+Repo: https://github.com/busyeugene/lead-to-notion (**public**, as of 2026-07-16). Releases and
+source are world-visible, so never commit a token or any secret. Scanned clean at v1.1.0.
+
+Marketing site + setup guide: https://lead-to-notion.com (separate repo, see
+`E:\Claude projects\Website LEAD TO NOTION`). Its Download button points at
+`/releases/latest`, so **cutting a new release is what ships an update to users**.
 
 ## Architecture
 
@@ -89,7 +94,26 @@ directly (allowed cross-origin because `host_permissions` includes
 - Auto-commit + push after each completed change (user preference). End commit messages
   with the `Co-Authored-By: Claude Opus 4.8 (1M context)` trailer.
 
+## Releasing
+
+`manifest.json` `version` is the source of truth; tag the release to match it (v1.1.0 is the
+current public release, with `lead-to-notion-v1.1.0.zip` attached). Package only the runtime
+files (`manifest.json`, `background.js`, `notion.js`, `popup.*`, `options.*`, `styles.css`,
+`icons/`) with `manifest.json` at the **zip root**, not nested in a folder. The same zip is
+what the Chrome Web Store wants. Then:
+
+```bash
+gh release create vX.Y.Z <zip> -R busyeugene/lead-to-notion --title "..." --notes "..."
+```
+
 ## Open items / next up
+- **Chrome Web Store:** paste-ready submission kit in `CHROME_WEB_STORE.md` (listing copy,
+  permission justifications, privacy answers). Needs a developer account ($5), at least one
+  screenshot, and a submit.
+- **First-run onboarding** is the main blocker for a public launch: the default column mapping
+  matches one specific Notion database, so a new user hits a Notion error on first save until
+  they remap on the options page. Consider auto-mapping by detecting column types, or a guided
+  first-run. https://lead-to-notion.com/guide Part 3 documents the manual workaround.
 - **"Grab from current page"** button — auto-fill Name/Website/LinkedIn from the active
   tab (esp. LinkedIn company/profile pages). Needs `activeTab`/`scripting` permission.
 - Possible Pipeline extras: average deal size per stage, weighted forecast.
