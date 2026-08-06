@@ -408,13 +408,13 @@ function renderChart(rows) {
   const area = `M ${pts[0][0].toFixed(1)},${H - padB} L ` +
     pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L ") +
     ` L ${pts[n - 1][0].toFixed(1)},${H - padB} Z`;
-  const dots = pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--blue)"/>`).join("");
+  const dots = pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--accent)"/>`).join("");
   const labels = rows.map((r, i) =>
     `<text x="${x(i).toFixed(1)}" y="${H - 9}" text-anchor="middle" class="cx-label">${abbrev(r.stage)}</text>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Deal value by stage">
     <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" class="cx-axis"/>
-    <path d="${area}" fill="var(--blue)" opacity="0.10"/>
-    <polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${area}" fill="var(--accent)" opacity="0.10"/>
+    <polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}${labels}
   </svg>`;
 }
