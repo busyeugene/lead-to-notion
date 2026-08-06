@@ -11,7 +11,8 @@ from the page. The New lead form **auto-saves a draft** to `chrome.storage.local
 closes; the draft is cleared on a successful save.
 
 Repo: https://github.com/busyeugene/lead-to-notion (**public**, as of 2026-07-16). Releases and
-source are world-visible, so never commit a token or any secret. Scanned clean at v1.1.0.
+source are world-visible, so never commit a token or any secret. Scanned clean at v1.1.0
+(nothing secret-bearing changed in v1.2.0, which was icons/CSS/HTML only).
 
 Marketing site + setup guide: https://lead-to-notion.com (separate repo, see
 `E:\Claude projects\Website LEAD TO NOTION`). Its Download button points at
@@ -114,9 +115,9 @@ matching the website footer (`.made`).
 
 ## Releasing
 
-`manifest.json` `version` is the source of truth; tag the release to match it (v1.1.0 is the
-current public release, with `lead-to-notion-v1.1.0.zip` attached — the manifest is already at
-**1.2.0**, the busyless rebrand, which has not been cut yet). Package only the runtime
+`manifest.json` `version` is the source of truth; tag the release to match it (**v1.2.0**, the
+busyless rebrand, is the current public release, with `lead-to-notion-v1.2.0.zip` attached).
+Package only the runtime
 files (`manifest.json`, `background.js`, `notion.js`, `popup.*`, `options.*`, `styles.css`,
 `icons/`, `fonts/`) with `manifest.json` at the **zip root**, not nested in a folder. The same zip is
 what the Chrome Web Store wants. Then:

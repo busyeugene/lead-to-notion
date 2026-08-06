@@ -1,12 +1,12 @@
 # Chrome Web Store submission kit — Lead to Notion
 
-The release ZIP (`lead-to-notion-v1.1.0.zip`, from the GitHub release) is Web-Store-ready
+The release ZIP (`lead-to-notion-v1.2.0.zip`, from the GitHub release) is Web-Store-ready
 as-is: Manifest V3, all files at the archive root, no remote code. Upload that same ZIP.
 
 ## Steps
 1. Create a Chrome Web Store developer account (one-time **$5** fee):
    https://chrome.google.com/webstore/devconsole
-2. **New item** → upload `lead-to-notion-v1.1.0.zip`.
+2. **New item** → upload `lead-to-notion-v1.2.0.zip`.
 3. Fill in the listing (copy below).
 4. Upload the graphic assets (see "Assets you must create").
 5. Complete the **Privacy** tab (single purpose, permission justifications, data disclosures,
