@@ -127,3 +127,7 @@ and your input is auto-saved as a draft until you save. Done.
   column types automatically (email, url, rich text, select, etc.).
 - If a save fails, the popup shows Notion's error message (e.g. a column name that
   doesn't match, or the integration not being connected to the database).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Free to use, change and share.
